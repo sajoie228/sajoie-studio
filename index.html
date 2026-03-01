@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sajoie Studio</title>
+
+<style>
+:root{
+--primary:#27ae60;
+--dark:#1f2d3d;
+--light:#f4f6f9;
+}
+
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:#f4f6f9;
+}
+
+header{
+background:linear-gradient(135deg,#1f2d3d,#27ae60);
+color:white;
+padding:20px;
+text-align:center;
+}
+
+nav{
+margin-top:15px;
+}
+
+nav button{
+padding:10px 15px;
+margin:5px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.section{
+display:none;
+padding:30px 20px;
+max-width:600px;
+margin:auto;
+}
+
+.active{
+display:block;
+}
+
+button.primary{
+background:var(--primary);
+color:white;
+}
+
+button.secondary{
+background:#1f2d3d;
+color:white;
+}
+
+input,textarea{
+width:100%;
+padding:14px;
+margin-bottom:15px;
+border-radius:10px;
+border:2px solid #ddd;
+font-size:14px;
+}
+
+.package{
+padding:15px;
+border:2px solid #ccc;
+border-radius:10px;
+margin-bottom:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.package.active{
+border:2px solid var(--primary);
+background:#e8f8ef;
+}
+
+.payBtn{
+background:var(--primary);
+color:white;
+border:none;
+padding:15px;
+width:100%;
+border-radius:12px;
+font-weight:bold;
+font-size:16px;
+cursor:pointer;
+}
+
+footer{
+text-align:center;
+padding:20px;
+background:#1f2d3d;
+color:white;
+margin-top:40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎵 SAJOIE STUDIO</h1>
+<p>Création professionnelle de chansons personnalisées</p>
+
+<nav>
+<button onclick="showSection('home')">Accueil</button>
+<button onclick="showSection('order')">Commander</button>
+<button onclick="showSection('about')">À propos</button>
+</nav>
+</header>
+
+<!-- ACCUEIL -->
+<div id="home" class="section active">
+<h2>Bienvenue</h2>
+<p>Nous créons des chansons personnalisées avec qualité professionnelle.</p>
+
+<a href="https://youtube.com/@sajoiesong?si=EVA2wAdbk40tPx6j" target="_blank">
+<button class="secondary">🎬 Voir mes chansons sur YouTube</button>
+</a>
+</div>
+
+<!-- COMMANDE -->
+<div id="order" class="section">
+
+<h2>Commande de chanson</h2>
+
+<form id="orderForm" action="https://formspree.io/f/xeelgejr" method="POST">
+
+<input type="hidden" name="_subject" value="🎵 Nouvelle commande SAJOIE">
+<input type="hidden" name="Commande_ID" id="orderId">
+<input type="hidden" name="Formule" id="packageInput">
+
+<input type="text" id="name" name="Nom" placeholder="Votre nom" required>
+<input type="text" id="style" name="Style musical" placeholder="Style musical" required>
+<textarea id="story" name="Histoire" placeholder="Histoire de la chanson"></textarea>
+
+<h3>Choisissez votre formule</h3>
+
+<div class="package" onclick="selectPackage('Standard',5000,this)">
+Standard - 5000 FCFA
+</div>
+
+<div class="package" onclick="selectPackage('Premium',10000,this)">
+Premium (Qualité studio + priorité) - 10000 FCFA
+</div>
+
+<input type="email" id="email" name="_replyto" placeholder="Votre email" required>
+<input type="tel" id="phone" name="Telephone" placeholder="Téléphone" required>
+
+<button type="button" class="payBtn" id="payBtn">Payer maintenant</button>
+
+</form>
+
+</div>
+
+<!-- A PROPOS -->
+<div id="about" class="section">
+<h2>À propos de Sajoie Studio</h2>
+<p>
+Sajoie Studio est spécialisé dans la création de chansons personnalisées.
+Nous offrons un service professionnel avec qualité studio et livraison rapide.
+</p>
+</div>
+
+<footer>
+© 2026 Sajoie Studio - Tous droits réservés
+</footer>
+
+<script src="https://cdn.fedapay.com/checkout.js"></script>
+
+<script>
+
+function showSection(id){
+document.querySelectorAll(".section").forEach(sec=>sec.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+let selectedPackage="";
+let price=0;
+
+document.getElementById("orderId").value="SAJ-"+Date.now();
+
+function selectPackage(name,amount,element){
+document.querySelectorAll(".package").forEach(p=>p.classList.remove("active"));
+element.classList.add("active");
+selectedPackage=name;
+price=amount;
+document.getElementById("packageInput").value=name;
+}
+
+document.getElementById("payBtn").addEventListener("click",function(){
+
+let name=document.getElementById("name").value;
+let style=document.getElementById("style").value;
+let email=document.getElementById("email").value;
+let phone=document.getElementById("phone").value;
+
+if(!name || !style || !email || !phone){
+alert("Veuillez remplir tous les champs.");
+return;
+}
+
+if(price<=0){
+alert("Choisissez une formule.");
+return;
+}
+
+this.innerHTML="Traitement...";
+this.disabled=true;
+
+let widget=FedaCheckOut.init({
+
+public_key:"Pk_live_CcWblh4s0m4SugGY8peGXc6p",
+
+transaction:{
+amount:price,
+description:"Commande chanson "+name
+},
+
+customer:{
+email:email,
+phone_number:{
+number:phone,
+country:"TG"
+}
+},
+
+on_complete:function(response){
+
+if(response.reason==="approved"){
+document.getElementById("orderForm").submit();
+alert("Paiement confirmé ✅");
+showSection('home');
+}else{
+alert("Paiement échoué.");
+location.reload();
+}
+
+}
+
+});
+
+widget.open();
+
+});
+</script>
+
+</body>
+</html>
